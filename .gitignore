@@ -1,0 +1,12 @@
+.gradle/
+.kotlin/
+**/build/
+**/node_modules/
+**/.svelte-kit/
+**/test-results/
+**/playwright-report/
+.idea/
+*.iml
+.DS_Store
+.env
+*.local

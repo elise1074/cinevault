@@ -1,0 +1,10 @@
+# Horizontal scaling overlay: 2x catalog-service, 2x artwork-worker (10 containers total)
+# Run via: ./start-scaled.sh or start-scaled.bat
+services:
+  catalog-service:
+    deploy:
+      replicas: 2
+
+  artwork-worker:
+    deploy:
+      replicas: 2

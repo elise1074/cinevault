@@ -1,0 +1,143 @@
+@import 'tailwindcss';
+
+:root {
+  --dk-bg: #121110;
+  --dk-base: #0a0908;
+  --dk-surface: #181614;
+  --dk-surface-2: #211e1b;
+  --dk-cream: #efece4;
+  --dk-cream-soft: #cfcac0;
+  --dk-muted: #8c867b;
+  --dk-safelight: #d95d39;
+  --dk-safelight-btn: #b94422;
+  --dk-amber: #e39a4a;
+  --dk-border: rgba(239, 236, 228, 0.14);
+  --dk-border-strong: rgba(239, 236, 228, 0.28);
+  --dk-font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --dk-font-display:
+    'Bodoni 72', Didot, 'Bodoni MT', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --dk-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(70% 50% at 88% 0%, rgba(217, 93, 57, 0.16), transparent 68%),
+    radial-gradient(60% 40% at 0% 100%, rgba(227, 154, 74, 0.06), transparent 68%), var(--dk-bg);
+  color: var(--dk-cream);
+  font-family: var(--dk-font-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-dk {
+  font-family: var(--dk-font-mono);
+}
+
+.font-display-dk {
+  font-family: var(--dk-font-display);
+}
+
+.tabular-nums-dk {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Live upload progress veil on active movie card */
+.dk-developing-veil {
+  position: absolute;
+  inset: 0 0 auto 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(217, 93, 57, 0) 0 2px, rgba(217, 93, 57, 0.14) 2px 3px),
+    linear-gradient(180deg, rgba(27, 17, 16, 0.94), rgba(42, 20, 16, 0.88));
+  border-bottom: 1px solid var(--dk-safelight);
+  box-shadow: 0 4px 16px rgba(217, 93, 57, 0.45);
+  transition: height 120ms linear;
+}
+
+/* Sprocket-by-sprocket amber progress bar */
+.dk-sprocket-bar {
+  position: relative;
+  height: 20px;
+  background: var(--dk-base);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.dk-sprocket-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+      90deg,
+      transparent 4px,
+      rgba(239, 236, 228, 0.14) 4px 12px,
+      transparent 12px
+    )
+    0 50% / 16px 8px repeat-x;
+}
+
+.dk-sprocket-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background:
+    linear-gradient(90deg, transparent 4px, var(--dk-amber) 4px 12px, transparent 12px) 0 50% / 16px
+      8px repeat-x,
+    linear-gradient(90deg, rgba(217, 93, 57, 0.14), rgba(217, 93, 57, 0.42));
+  box-shadow:
+    inset -2px 0 0 var(--dk-safelight),
+    6px 0 14px -4px rgba(217, 93, 57, 0.8);
+  transition: width 100ms linear;
+}
+
+@keyframes dk-pulse {
+  50% {
+    box-shadow:
+      0 0 0 5px rgba(217, 93, 57, 0),
+      0 0 12px rgba(217, 93, 57, 0.9);
+  }
+}
+
+.dk-safelight-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--dk-safelight);
+  box-shadow: 0 0 10px 2px rgba(217, 93, 57, 0.72);
+  animation: dk-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes dk-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.dk-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(239, 236, 228, 0.04) 25%,
+    rgba(239, 236, 228, 0.1) 50%,
+    rgba(239, 236, 228, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: dk-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-safelight-dot,
+  .dk-skeleton {
+    animation: none;
+  }
+  .dk-developing-veil,
+  .dk-sprocket-bar-fill {
+    transition: none;
+  }
+}

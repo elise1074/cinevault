@@ -1,0 +1,21 @@
+{
+  "identities": [
+    {
+      "name": "cinevault-admin",
+      "credentials": [
+        {
+          "accessKey": "cinevault-access-key",
+          "secretKey": "cinevault-secret-key"
+        }
+      ],
+      "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+    },
+    {
+      "name": "anonymous",
+      "actions": [
+        "Read:cinevault-artwork/originals/*",
+        "Read:cinevault-artwork/thumbs/*"
+      ]
+    }
+  ]
+}

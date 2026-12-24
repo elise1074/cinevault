@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: artwork-worker
+  data:
+    redis:
+      host: ${VALKEY_HOST:localhost}
+      port: ${VALKEY_PORT:6379}
+      timeout: 500ms
+  grpc:
+    client:
+      channel:
+        catalog-service:
+          target: ${CATALOG_SERVICE_GRPC_ADDRESS:static://localhost:9090}
+          ssl:
+            enabled: false
+          default:
+            load-balancing-policy: round_robin
+
+cinevault:
+  worker:
+    enabled: ${CINEVAULT_WORKER_ENABLED:true}
+    stream-key: artwork:jobs
+    consumer-group: artwork-workers
+    consumer-name: ${HOSTNAME:artwork-worker-1}
+    max-concurrency: ${WORKER_MAX_CONCURRENCY:2}
+    poll-interval-ms: 400
+    reclaim-idle-ms: 30000
+    max-deliveries: 3
+  s3:
+    internal-endpoint: ${S3_INTERNAL_ENDPOINT:http://localhost:8333}
+    bucket: ${S3_BUCKET:cinevault-artwork}
+    region: ${S3_REGION:us-east-1}
+    access-key: ${S3_ACCESS_KEY:cinevault-access-key}
+    secret-key: ${S3_SECRET_KEY:cinevault-secret-key}

@@ -1,0 +1,398 @@
+syntax = "proto3";
+
+package cinevault.catalog.v1;
+
+option java_multiple_files = true;
+option java_package = "com.cinevault.proto.catalog.v1";
+
+enum SortDirectionProto {
+  SORT_DIRECTION_UNSPECIFIED = 0;
+  SORT_DIRECTION_ASC = 1;
+  SORT_DIRECTION_DESC = 2;
+}
+
+enum CreditRoleProto {
+  CREDIT_ROLE_UNSPECIFIED = 0;
+  CREDIT_ROLE_ACTOR = 1;
+  CREDIT_ROLE_DIRECTOR = 2;
+  CREDIT_ROLE_WRITER = 3;
+  CREDIT_ROLE_PRODUCER = 4;
+  CREDIT_ROLE_CINEMATOGRAPHER = 5;
+}
+
+enum MovieSortFieldProto {
+  MOVIE_SORT_FIELD_UNSPECIFIED = 0;
+  MOVIE_SORT_FIELD_RELEASE_YEAR = 1;
+  MOVIE_SORT_FIELD_TITLE = 2;
+  MOVIE_SORT_FIELD_RATING = 3;
+  MOVIE_SORT_FIELD_UPDATED_AT = 4;
+}
+
+enum PersonDisciplineProto {
+  PERSON_DISCIPLINE_UNSPECIFIED = 0;
+  PERSON_DISCIPLINE_CAST = 1;
+  PERSON_DISCIPLINE_CREATOR = 2;
+}
+
+enum PersonSortFieldProto {
+  PERSON_SORT_FIELD_UNSPECIFIED = 0;
+  PERSON_SORT_FIELD_NAME = 1;
+  PERSON_SORT_FIELD_UPDATED_AT = 2;
+}
+
+enum ArtworkJobStatusProto {
+  ARTWORK_JOB_STATUS_UNSPECIFIED = 0;
+  ARTWORK_JOB_STATUS_PENDING_UPLOAD = 1;
+  ARTWORK_JOB_STATUS_QUEUED = 2;
+  ARTWORK_JOB_STATUS_PROCESSING = 3;
+  ARTWORK_JOB_STATUS_COMPLETED = 4;
+  ARTWORK_JOB_STATUS_FAILED = 5;
+}
+
+message ArtworkProto {
+  string id = 1;
+  string original_url = 2;
+  string thumbnail_url = 3;
+  string content_type = 4;
+  int32 width = 5;
+  int32 height = 6;
+  int64 size_bytes = 7;
+  string sha256 = 8;
+  string created_at = 9;
+}
+
+message PersonProto {
+  string id = 1;
+  string name = 2;
+  string biography = 3;
+  optional int32 birth_year = 4;
+  repeated PersonDisciplineProto disciplines = 5;
+  bool archived = 6;
+  int32 version = 7;
+  string created_by = 8;
+  string updated_by = 9;
+  string created_at = 10;
+  string updated_at = 11;
+}
+
+message MovieProto {
+  string id = 1;
+  string title = 2;
+  string synopsis = 3;
+  int32 release_year = 4;
+  int32 runtime_minutes = 5;
+  repeated string genres = 6;
+  optional double rating = 7;
+  optional ArtworkProto artwork = 8;
+  int32 version = 9;
+  string created_by = 10;
+  string updated_by = 11;
+  string created_at = 12;
+  string updated_at = 13;
+}
+
+message MovieCreditProto {
+  string id = 1;
+  string movie_id = 2;
+  string person_id = 3;
+  CreditRoleProto role = 4;
+  string character_name = 5;
+  int32 billing_order = 6;
+  PersonProto person = 7;
+}
+
+message FilmographyEntryProto {
+  string movie_id = 1;
+  string movie_title = 2;
+  int32 release_year = 3;
+  string artwork_thumbnail_url = 4;
+  CreditRoleProto role = 5;
+  string character_name = 6;
+}
+
+message CreditInputProto {
+  string person_id = 1;
+  CreditRoleProto role = 2;
+  string character_name = 3;
+  int32 billing_order = 4;
+}
+
+message ListMoviesRequest {
+  int32 first = 1;
+  string after = 2;
+  string genre = 3;
+  optional int32 min_year = 4;
+  optional int32 max_year = 5;
+  MovieSortFieldProto sort_by = 6;
+  SortDirectionProto direction = 7;
+}
+
+message MovieEdgeProto {
+  MovieProto node = 1;
+  string cursor = 2;
+}
+
+message ListMoviesResponse {
+  repeated MovieEdgeProto edges = 1;
+  bool has_next_page = 2;
+  string end_cursor = 3;
+  int64 total_count = 4;
+}
+
+message GetMovieRequest {
+  string id = 1;
+}
+
+message CreateMovieRequest {
+  string title = 1;
+  string synopsis = 2;
+  int32 release_year = 3;
+  int32 runtime_minutes = 4;
+  repeated string genres = 5;
+  optional double rating = 6;
+  repeated CreditInputProto credits = 7;
+  string actor = 8;
+}
+
+message UpdateMovieRequest {
+  string id = 1;
+  string title = 2;
+  string synopsis = 3;
+  int32 release_year = 4;
+  int32 runtime_minutes = 5;
+  repeated string genres = 6;
+  optional double rating = 7;
+  int32 expected_version = 8;
+  string actor = 9;
+}
+
+message DeleteMovieRequest {
+  string id = 1;
+  int32 expected_version = 2;
+  string actor = 3;
+}
+
+message DeleteMovieResponse {
+  string id = 1;
+  bool deleted = 2;
+}
+
+message AddMovieCreditRequest {
+  string movie_id = 1;
+  CreditInputProto credit = 2;
+  string actor = 3;
+}
+
+message RemoveMovieCreditRequest {
+  string movie_id = 1;
+  string credit_id = 2;
+  string actor = 3;
+}
+
+message RemoveMovieCreditResponse {
+  bool removed = 1;
+}
+
+message BatchGetCreditsByMovieIdsRequest {
+  repeated string movie_ids = 1;
+}
+
+message MovieCreditsGroupProto {
+  string movie_id = 1;
+  repeated MovieCreditProto credits = 2;
+}
+
+message BatchGetCreditsByMovieIdsResponse {
+  repeated MovieCreditsGroupProto groups = 1;
+}
+
+message BatchGetFilmographyByPersonIdsRequest {
+  repeated string person_ids = 1;
+}
+
+message PersonFilmographyGroupProto {
+  string person_id = 1;
+  repeated FilmographyEntryProto entries = 2;
+}
+
+message BatchGetFilmographyByPersonIdsResponse {
+  repeated PersonFilmographyGroupProto groups = 1;
+}
+
+message ListPeopleRequest {
+  int32 first = 1;
+  string after = 2;
+  PersonDisciplineProto discipline = 3;
+  bool include_archived = 4;
+  PersonSortFieldProto sort_by = 5;
+  SortDirectionProto direction = 6;
+}
+
+message PersonEdgeProto {
+  PersonProto node = 1;
+  string cursor = 2;
+}
+
+message ListPeopleResponse {
+  repeated PersonEdgeProto edges = 1;
+  bool has_next_page = 2;
+  string end_cursor = 3;
+  int64 total_count = 4;
+}
+
+message GetPersonRequest {
+  string id = 1;
+}
+
+message CreatePersonRequest {
+  string name = 1;
+  string biography = 2;
+  optional int32 birth_year = 3;
+  repeated PersonDisciplineProto disciplines = 4;
+  string actor = 5;
+}
+
+message UpdatePersonRequest {
+  string id = 1;
+  string name = 2;
+  string biography = 3;
+  optional int32 birth_year = 4;
+  repeated PersonDisciplineProto disciplines = 5;
+  int32 expected_version = 6;
+  string actor = 7;
+}
+
+message DeletePersonRequest {
+  string id = 1;
+  int32 expected_version = 2;
+  string actor = 3;
+  bool force_detach = 4;
+}
+
+message DeletePersonResponse {
+  string id = 1;
+  bool archived = 2;
+  bool deleted = 3;
+}
+
+message SearchCatalogRequest {
+  string query = 1;
+  int32 limit = 2;
+}
+
+message SearchCatalogResponse {
+  repeated MovieProto movies = 1;
+  repeated PersonProto people = 2;
+}
+
+message CreateArtworkUploadUrlRequest {
+  string movie_id = 1;
+  string file_name = 2;
+  string content_type = 3;
+  int64 size_bytes = 4;
+  string actor = 5;
+}
+
+message CreateArtworkUploadUrlResponse {
+  string job_id = 1;
+  string upload_url = 2;
+  string storage_key = 3;
+  string content_type = 4;
+  int64 size_bytes = 5;
+  int32 expires_in_seconds = 6;
+}
+
+message ConfirmArtworkUploadRequest {
+  string job_id = 1;
+  string actor = 2;
+}
+
+message GetArtworkUploadJobRequest {
+  string job_id = 1;
+}
+
+message ArtworkUploadJobProto {
+  string id = 1;
+  string movie_id = 2;
+  ArtworkJobStatusProto status = 3;
+  string error_message = 4;
+  optional ArtworkProto artwork = 5;
+  string created_at = 6;
+  string updated_at = 7;
+}
+
+message FinalizeProcessedArtworkRequest {
+  string job_id = 1;
+  string movie_id = 2;
+  string storage_key = 3;
+  string thumbnail_key = 4;
+  string content_type = 5;
+  int32 width = 6;
+  int32 height = 7;
+  int64 size_bytes = 8;
+  string sha256 = 9;
+}
+
+message FailArtworkUploadJobRequest {
+  string job_id = 1;
+  string error_message = 2;
+}
+
+message ListWatchlistRequest {
+  string user_id = 1;
+  int32 first = 2;
+}
+
+message ListWatchlistResponse {
+  repeated MovieProto movies = 1;
+}
+
+message BatchGetWatchlistStatusRequest {
+  string user_id = 1;
+  repeated string movie_ids = 2;
+}
+
+message BatchGetWatchlistStatusResponse {
+  repeated string watchlisted_movie_ids = 1;
+}
+
+message WatchlistMutationRequest {
+  string user_id = 1;
+  string movie_id = 2;
+}
+
+message WatchlistMutationResponse {
+  string movie_id = 1;
+  bool in_watchlist = 2;
+}
+
+service CatalogService {
+  rpc ListMovies(ListMoviesRequest) returns (ListMoviesResponse);
+  rpc GetMovie(GetMovieRequest) returns (MovieProto);
+  rpc CreateMovie(CreateMovieRequest) returns (MovieProto);
+  rpc UpdateMovie(UpdateMovieRequest) returns (MovieProto);
+  rpc DeleteMovie(DeleteMovieRequest) returns (DeleteMovieResponse);
+  rpc AddMovieCredit(AddMovieCreditRequest) returns (MovieCreditProto);
+  rpc RemoveMovieCredit(RemoveMovieCreditRequest) returns (RemoveMovieCreditResponse);
+  rpc BatchGetCreditsByMovieIds(BatchGetCreditsByMovieIdsRequest) returns (BatchGetCreditsByMovieIdsResponse);
+  rpc BatchGetFilmographyByPersonIds(BatchGetFilmographyByPersonIdsRequest) returns (BatchGetFilmographyByPersonIdsResponse);
+
+  rpc ListPeople(ListPeopleRequest) returns (ListPeopleResponse);
+  rpc GetPerson(GetPersonRequest) returns (PersonProto);
+  rpc CreatePerson(CreatePersonRequest) returns (PersonProto);
+  rpc UpdatePerson(UpdatePersonRequest) returns (PersonProto);
+  rpc DeletePerson(DeletePersonRequest) returns (DeletePersonResponse);
+
+  rpc SearchCatalog(SearchCatalogRequest) returns (SearchCatalogResponse);
+
+  rpc CreateArtworkUploadUrl(CreateArtworkUploadUrlRequest) returns (CreateArtworkUploadUrlResponse);
+  rpc ConfirmArtworkUpload(ConfirmArtworkUploadRequest) returns (ArtworkUploadJobProto);
+  rpc GetArtworkUploadJob(GetArtworkUploadJobRequest) returns (ArtworkUploadJobProto);
+  rpc FinalizeProcessedArtwork(FinalizeProcessedArtworkRequest) returns (ArtworkUploadJobProto);
+  rpc FailArtworkUploadJob(FailArtworkUploadJobRequest) returns (ArtworkUploadJobProto);
+
+  rpc ListWatchlist(ListWatchlistRequest) returns (ListWatchlistResponse);
+  rpc BatchGetWatchlistStatus(BatchGetWatchlistStatusRequest) returns (BatchGetWatchlistStatusResponse);
+  rpc AddToWatchlist(WatchlistMutationRequest) returns (WatchlistMutationResponse);
+  rpc RemoveFromWatchlist(WatchlistMutationRequest) returns (WatchlistMutationResponse);
+}

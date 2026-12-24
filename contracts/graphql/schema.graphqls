@@ -1,0 +1,306 @@
+enum Role {
+  VIEWER
+  CURATOR
+  ADMIN
+}
+
+enum CreditRole {
+  ACTOR
+  DIRECTOR
+  WRITER
+  PRODUCER
+  CINEMATOGRAPHER
+}
+
+enum PersonDiscipline {
+  CAST
+  CREATOR
+}
+
+enum MovieSortField {
+  RELEASE_YEAR
+  TITLE
+  RATING
+  UPDATED_AT
+}
+
+enum PersonSortField {
+  NAME
+  UPDATED_AT
+}
+
+enum SortDirection {
+  ASC
+  DESC
+}
+
+enum ArtworkUploadJobStatus {
+  PENDING_UPLOAD
+  QUEUED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+type AuthUser {
+  id: ID!
+  email: String!
+  displayName: String!
+  role: Role!
+  createdAt: String!
+}
+
+type AuthPayload {
+  accessToken: String!
+  expiresInSeconds: Int!
+  user: AuthUser!
+}
+
+type Artwork {
+  id: ID!
+  originalUrl: String!
+  thumbnailUrl: String!
+  contentType: String!
+  width: Int!
+  height: Int!
+  sizeBytes: Int!
+  sha256: String!
+  createdAt: String!
+}
+
+type ArtworkUploadUrlPayload {
+  jobId: ID!
+  uploadUrl: String!
+  storageKey: String!
+  contentType: String!
+  sizeBytes: Int!
+  expiresInSeconds: Int!
+}
+
+type ArtworkUploadJob {
+  id: ID!
+  movieId: ID!
+  status: ArtworkUploadJobStatus!
+  errorMessage: String
+  artwork: Artwork
+  createdAt: String!
+  updatedAt: String!
+}
+
+type MovieCredit {
+  id: ID!
+  movieId: ID!
+  personId: ID!
+  role: CreditRole!
+  characterName: String
+  billingOrder: Int!
+  person: Person!
+}
+
+type Movie {
+  id: ID!
+  title: String!
+  synopsis: String!
+  releaseYear: Int!
+  runtimeMinutes: Int!
+  genres: [String!]!
+  rating: Float
+  artwork: Artwork
+  credits: [MovieCredit!]!
+  inWatchlist: Boolean!
+  version: Int!
+  createdBy: String!
+  updatedBy: String!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type FilmographyEntry {
+  movieId: ID!
+  movieTitle: String!
+  releaseYear: Int!
+  artworkThumbnailUrl: String
+  role: CreditRole!
+  characterName: String
+}
+
+type Person {
+  id: ID!
+  name: String!
+  biography: String!
+  birthYear: Int
+  disciplines: [PersonDiscipline!]!
+  archived: Boolean!
+  filmography: [FilmographyEntry!]!
+  version: Int!
+  createdBy: String!
+  updatedBy: String!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type MovieEdge {
+  node: Movie!
+  cursor: String!
+}
+
+type MovieConnection {
+  edges: [MovieEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type PersonEdge {
+  node: Person!
+  cursor: String!
+}
+
+type PersonConnection {
+  edges: [PersonEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type UnifiedSearchResult {
+  query: String!
+  movies: [Movie!]!
+  people: [Person!]!
+}
+
+type DeleteMoviePayload {
+  id: ID!
+  deleted: Boolean!
+}
+
+type ArchivePersonPayload {
+  id: ID!
+  archived: Boolean!
+  deleted: Boolean!
+}
+
+type WatchlistPayload {
+  movieId: ID!
+  inWatchlist: Boolean!
+}
+
+input RegisterInput {
+  email: String!
+  displayName: String!
+  password: String!
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+input CreditInput {
+  personId: ID!
+  role: CreditRole!
+  characterName: String
+  billingOrder: Int = 0
+}
+
+input CreateMovieInput {
+  title: String!
+  synopsis: String!
+  releaseYear: Int!
+  runtimeMinutes: Int!
+  genres: [String!]!
+  rating: Float
+  credits: [CreditInput!]
+}
+
+input UpdateMovieInput {
+  title: String!
+  synopsis: String!
+  releaseYear: Int!
+  runtimeMinutes: Int!
+  genres: [String!]!
+  rating: Float
+  expectedVersion: Int!
+}
+
+input CreatePersonInput {
+  name: String!
+  biography: String!
+  birthYear: Int
+  disciplines: [PersonDiscipline!]!
+}
+
+input UpdatePersonInput {
+  name: String!
+  biography: String!
+  birthYear: Int
+  disciplines: [PersonDiscipline!]!
+  expectedVersion: Int!
+}
+
+input CreateArtworkUploadUrlInput {
+  movieId: ID!
+  fileName: String!
+  contentType: String!
+  sizeBytes: Int!
+}
+
+type Query {
+  me: AuthUser
+
+  movies(
+    first: Int = 20
+    after: String
+    genre: String
+    minYear: Int
+    maxYear: Int
+    sortBy: MovieSortField = UPDATED_AT
+    direction: SortDirection = DESC
+  ): MovieConnection!
+
+  movie(id: ID!): Movie
+
+  people(
+    first: Int = 20
+    after: String
+    discipline: PersonDiscipline
+    includeArchived: Boolean = false
+    sortBy: PersonSortField = NAME
+    direction: SortDirection = ASC
+  ): PersonConnection!
+
+  person(id: ID!): Person
+
+  searchCatalog(query: String!, limit: Int = 12): UnifiedSearchResult!
+
+  myWatchlist(first: Int = 50): [Movie!]!
+
+  artworkUploadJob(jobId: ID!): ArtworkUploadJob
+}
+
+type Mutation {
+  register(input: RegisterInput!): AuthPayload!
+  login(input: LoginInput!): AuthPayload!
+  refreshSession: AuthPayload!
+  logout: Boolean!
+
+  createMovie(input: CreateMovieInput!): Movie!
+  updateMovie(id: ID!, input: UpdateMovieInput!): Movie!
+  deleteMovie(id: ID!, expectedVersion: Int!): DeleteMoviePayload!
+
+  addMovieCredit(movieId: ID!, input: CreditInput!): MovieCredit!
+  removeMovieCredit(movieId: ID!, creditId: ID!): Boolean!
+
+  createArtworkUploadUrl(input: CreateArtworkUploadUrlInput!): ArtworkUploadUrlPayload!
+  confirmArtworkUpload(jobId: ID!): ArtworkUploadJob!
+
+  createPerson(input: CreatePersonInput!): Person!
+  updatePerson(id: ID!, input: UpdatePersonInput!): Person!
+  deletePerson(id: ID!, expectedVersion: Int!, forceDetach: Boolean = false): ArchivePersonPayload!
+
+  addToWatchlist(movieId: ID!): WatchlistPayload!
+  removeFromWatchlist(movieId: ID!): WatchlistPayload!
+}

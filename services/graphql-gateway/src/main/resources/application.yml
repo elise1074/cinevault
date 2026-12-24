@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: graphql-gateway
+  graphql:
+    graphiql:
+      enabled: ${GRAPHIQL_ENABLED:true}
+  data:
+    redis:
+      host: ${VALKEY_HOST:localhost}
+      port: ${VALKEY_PORT:6379}
+      timeout: 150ms
+  grpc:
+    client:
+      channel:
+        catalog-service:
+          target: ${CATALOG_SERVICE_GRPC_ADDRESS:static://localhost:9090}
+          ssl:
+            enabled: false
+          default:
+            load-balancing-policy: round_robin
+
+server:
+  port: ${GATEWAY_PORT:8080}
+
+management:
+  health:
+    redis:
+      enabled: ${CINEVAULT_AUTH_VALKEY_ENABLED:false}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+cinevault:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+  auth:
+    jwt-secret: ${JWT_SECRET:cinevault-dev-jwt-secret-key-at-least-32-bytes-long-2026!}
+    access-ttl-seconds: 900
+    refresh-ttl-seconds: 604800
+    cookie-secure: ${AUTH_COOKIE_SECURE:false}
+    valkey-enabled: ${CINEVAULT_AUTH_VALKEY_ENABLED:false}
+    demo-accounts-enabled: ${CINEVAULT_DEMO_ACCOUNTS_ENABLED:true}
+  graphql:
+    max-depth: 8
+    grpc-deadline-ms: 2500
