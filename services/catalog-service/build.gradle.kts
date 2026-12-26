@@ -20,4 +20,6 @@ dependencies {
     testImplementation("io.mockk:mockk:1.14.13")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test")
+    testImplementation("org.testcontainers:testcontainers-postgresql")
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter")
 }

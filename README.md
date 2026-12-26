@@ -80,7 +80,7 @@ docs/ARCHITECTURE_AND_ADRS.md # System diagram, architecture decisions & scaling
 Requires **JDK 17 LTS**, **Node 22 LTS**, **pnpm 10+**, and **Python 3** *(Gradle & `protoc` auto-download)*:
 
 ```bash
-# 1. Full quality gate: ktlint, 52 backend tests (incl. 4 ArchUnit), pnpm audit, codegen, svelte-check, ESLint, Prettier, 24 Vitest tests, SSR build
+# 1. Full quality gate: ktlint, 57 backend tests (incl. 4 ArchUnit & 5 Postgres Testcontainers), pnpm audit, codegen, svelte-check, ESLint, Prettier, 24 Vitest tests, SSR build
 ./verify.sh                                        # Windows: verify.bat
 
 # 2. Browser E2E (against live Docker stack on :3000)
