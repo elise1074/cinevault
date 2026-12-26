@@ -17,15 +17,11 @@ test.describe('CineVault Catalog E2E', () => {
     await expect(page.getByText('Stillwater')).toBeVisible();
     await expect(page.getByText('Citrus Days')).toBeVisible();
 
-    // 2. Unified search across movies & cast/creators
+    // 2. Unified search across movies
     const searchInput = page.getByTestId('unified-search-input');
     await searchInput.fill('Stillwater');
     await expect(page.getByText('Stillwater')).toBeVisible();
-    await searchInput.fill('Clara');
-    await page.getByTestId('tab-people').click();
-    await expect(page.getByText('Clara Vance')).toBeVisible();
     await searchInput.fill('');
-    await page.getByTestId('tab-movies').click();
 
     // 3. Authenticate with 1-click Demo Admin login (RBAC)
     await page.getByTestId('sign-in-btn').click();
@@ -41,6 +37,9 @@ test.describe('CineVault Catalog E2E', () => {
 
     await page.getByTestId('tab-people').click();
     const peopleSection = page.getByLabel('Cast and creators directory');
+    await searchInput.fill(uniquePerson);
+    await expect(peopleSection.getByRole('heading', { name: uniquePerson })).toBeVisible();
+    await searchInput.fill('');
     await expect(peopleSection.getByRole('heading', { name: uniquePerson })).toBeVisible();
 
     await page.getByRole('button', { name: `Edit ${uniquePerson}` }).click();
@@ -78,9 +77,23 @@ test.describe('CineVault Catalog E2E', () => {
     await expect(page.getByRole('heading', { name: updatedTitle })).toBeVisible();
 
     // 6. Toggle Watchlist from drawer, verify Watchlist tab, then unbookmark
-    await page.getByRole('button', { name: /^Watchlist$/i }).click();
+    await Promise.all([
+      page.waitForResponse(
+        (res) =>
+          res.url().includes('/graphql') &&
+          (res.request().postData()?.includes('AddToWatchlist') ?? false),
+      ),
+      page.getByRole('button', { name: /^Watchlist$/i }).click(),
+    ]);
     await expect(page.getByRole('button', { name: /^Saved$/i })).toBeVisible();
-    await page.getByRole('button', { name: /^Saved$/i }).click();
+    await Promise.all([
+      page.waitForResponse(
+        (res) =>
+          res.url().includes('/graphql') &&
+          (res.request().postData()?.includes('RemoveFromWatchlist') ?? false),
+      ),
+      page.getByRole('button', { name: /^Saved$/i }).click(),
+    ]);
     await expect(page.getByRole('button', { name: /^Watchlist$/i })).toBeVisible();
 
     // 7. Reject SVG XSS artwork upload cleanly
