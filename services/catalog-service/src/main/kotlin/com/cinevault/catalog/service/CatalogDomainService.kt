@@ -509,7 +509,13 @@ class CatalogDomainService(
         val job =
             repository.findArtworkJobByIdForUpdate(jobId)
                 ?: throw ResourceNotFoundException("Artwork upload job $jobId not found")
-        if (job.status == ArtworkJobStatus.COMPLETED || job.status == ArtworkJobStatus.QUEUED) {
+        if (job.status == ArtworkJobStatus.COMPLETED) {
+            return job
+        }
+        if (job.status == ArtworkJobStatus.QUEUED) {
+            runAfterCommit {
+                jobPublisher.publish(job.id, job.movieId, job.stagingKey)
+            }
             return job
         }
         if (job.status == ArtworkJobStatus.FAILED) {

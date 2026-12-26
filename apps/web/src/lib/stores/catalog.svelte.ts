@@ -537,11 +537,21 @@ export class CatalogStore {
     role: CreditRole,
     characterName: string,
   ): Promise<MovieCredit> {
+    const currentMovie = this.findMovie(movieId);
+    const nextBillingOrder =
+      currentMovie && currentMovie.credits.length > 0
+        ? Math.max(...currentMovie.credits.map((c) => c.billingOrder)) + 1
+        : 0;
     const { addMovieCredit } = await this.client.request<{ addMovieCredit: MovieCredit }>(
       ADD_MOVIE_CREDIT_MUTATION,
       {
         movieId,
-        input: { personId, role, characterName: characterName.trim() || null, billingOrder: 0 },
+        input: {
+          personId,
+          role,
+          characterName: characterName.trim() || null,
+          billingOrder: nextBillingOrder,
+        },
       },
     );
     const apply = (list: Movie[]) =>

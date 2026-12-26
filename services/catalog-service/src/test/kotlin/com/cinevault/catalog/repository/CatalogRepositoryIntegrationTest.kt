@@ -81,7 +81,7 @@ class CatalogRepositoryIntegrationTest {
             synopsis = "A quiet coastal mystery.",
             releaseYear = 2024,
             runtimeMinutes = 112,
-            genres = listOf("Drama"),
+            genres = listOf("Drama", "Indie"),
             rating = 8.5,
             actor = "curator",
             now = now,
@@ -107,6 +107,9 @@ class CatalogRepositoryIntegrationTest {
 
         val typoMovies = repository.searchMovies("Stilwater", 10)
         assertEquals(listOf("Stillwater"), typoMovies.map { it.title })
+
+        val genreMovies = repository.searchMovies("Indie", 10)
+        assertEquals(listOf("Stillwater"), genreMovies.map { it.title })
 
         val accentPeople = repository.searchPeople("Amelie", 10)
         assertEquals(listOf("Amélie Laurent"), accentPeople.map { it.name })

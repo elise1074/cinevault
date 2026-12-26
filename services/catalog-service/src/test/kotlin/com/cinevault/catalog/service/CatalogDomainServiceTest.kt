@@ -206,6 +206,94 @@ class CatalogDomainServiceTest {
     }
 
     @Test
+    fun `createMovie, updateMovie, and deleteMovie succeed and clean up orphaned artwork`() {
+        val personId = UUID.randomUUID()
+        val person = samplePerson(id = personId, name = "Clara Sato")
+        val art =
+            ArtworkRecord(
+                id = UUID.randomUUID(),
+                storageKey = "originals/art-1.png",
+                thumbnailKey = "thumbs/art-1.jpg",
+                contentType = "image/png",
+                width = 400,
+                height = 600,
+                sizeBytes = 10_000L,
+                sha256 = "sha-1",
+                createdAt = fixedNow,
+            )
+        val created = sampleMovie(title = "Stillwater", version = 1)
+        val updated = created.copy(title = "Stillwater Revised", version = 2, artwork = art)
+
+        every { repository.lockActivePeopleForShare(listOf(personId)) } returns listOf(person)
+        every {
+            repository.insertMovie(any(), "Stillwater", "Syn", 2025, 114, listOf("Drama"), 8.5, "curator", fixedNow)
+        } returns created
+        every {
+            repository.insertCredit(any(), any(), person, CreditRole.DIRECTOR, "", 0)
+        } returns
+            com.cinevault.catalog.domain.MovieCreditRecord(
+                id = UUID.randomUUID(),
+                movieId = created.id,
+                personId = person.id,
+                person = person,
+                role = CreditRole.DIRECTOR,
+                characterName = "",
+                billingOrder = 0,
+            )
+        every {
+            repository.updateMovie(
+                created.id,
+                "Stillwater Revised",
+                "Updated syn",
+                2025,
+                116,
+                listOf("Drama", "Indie"),
+                8.8,
+                1,
+                "curator",
+                fixedNow,
+            )
+        } returns updated
+        every { repository.findMovieById(created.id) } returns updated
+        every { repository.deleteMovie(created.id, 2) } returns 1
+        every { repository.countMoviesUsingArtwork(art.id) } returns 0L
+        every { repository.deleteArtwork(art.id) } returns 1
+        every { storage.deleteIfExists(any()) } just runs
+
+        val resCreated =
+            service.createMovie(
+                title = "  Stillwater ",
+                synopsis = "Syn",
+                releaseYear = 2025,
+                runtimeMinutes = 114,
+                genres = listOf("Drama", "Drama"),
+                rating = 8.5,
+                credits = listOf(CreditDraft(personId, CreditRole.DIRECTOR, "", 0)),
+                actor = "curator",
+            )
+        assertEquals("Stillwater", resCreated.title)
+
+        val resUpdated =
+            service.updateMovie(
+                id = created.id,
+                title = "Stillwater Revised",
+                synopsis = "Updated syn",
+                releaseYear = 2025,
+                runtimeMinutes = 116,
+                genres = listOf("Drama", "Indie"),
+                rating = 8.8,
+                expectedVersion = 1,
+                actor = "curator",
+            )
+        assertEquals(2, resUpdated.version)
+
+        assertTrue(service.deleteMovie(created.id, expectedVersion = 2))
+        verify(exactly = 1) { repository.deleteArtwork(art.id) }
+        verify(exactly = 1) { storage.deleteIfExists("originals/art-1.png") }
+        verify(exactly = 1) { storage.deleteIfExists("thumbs/art-1.jpg") }
+    }
+
+    @Test
     fun `listPeople enforces max page size and computes keyset cursor`() {
         val p1 = samplePerson(name = "Amélie Laurent")
         val p2 = samplePerson(name = "Clara | Vance")
@@ -478,6 +566,11 @@ class CatalogDomainServiceTest {
         val result = service.confirmArtworkUpload(jobId)
         assertEquals(ArtworkJobStatus.QUEUED, result.status)
         verify(exactly = 1) { publisher.publish(jobId, movieId, pending.stagingKey) }
+
+        every { repository.findArtworkJobByIdForUpdate(jobId) } returns queued
+        val retried = service.confirmArtworkUpload(jobId)
+        assertEquals(ArtworkJobStatus.QUEUED, retried.status)
+        verify(exactly = 2) { publisher.publish(jobId, movieId, pending.stagingKey) }
     }
 
     @Test

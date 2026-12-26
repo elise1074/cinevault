@@ -387,6 +387,15 @@
             : null}
           loading={store.moviesLoading || store.searching}
           {activeUpload}
+          emptyHint={isSearchActive && displayedPeople.length > 0
+            ? `Found ${displayedPeople.length} match${displayedPeople.length === 1 ? '' : 'es'} in Cast & Crew.`
+            : undefined}
+          emptyActionLabel={isSearchActive && displayedPeople.length > 0
+            ? `View Cast & Crew (${displayedPeople.length})`
+            : undefined}
+          onEmptyAction={isSearchActive && displayedPeople.length > 0
+            ? () => (store.activeTab = 'people')
+            : undefined}
           onSelect={openMovieInspector}
           onToggleWatchlist={(movie) => {
             if (!store.user) {

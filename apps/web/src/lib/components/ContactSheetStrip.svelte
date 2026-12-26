@@ -10,6 +10,8 @@
     activeUpload = null,
     emptyTitle = 'No movies match this filter.',
     emptyHint = 'Adjust your search query or add a new movie to the catalog.',
+    emptyActionLabel,
+    onEmptyAction,
     onSelect,
     onToggleWatchlist,
   }: {
@@ -19,6 +21,8 @@
     activeUpload?: UploadTask | null;
     emptyTitle?: string;
     emptyHint?: string;
+    emptyActionLabel?: string;
+    onEmptyAction?: () => void;
     onSelect: (movie: Movie) => void;
     onToggleWatchlist?: (movie: Movie) => void;
   } = $props();
@@ -68,6 +72,15 @@
       <p class="font-mono-dk mt-2 text-xs text-[var(--dk-muted)]">
         {emptyHint}
       </p>
+      {#if emptyActionLabel && onEmptyAction}
+        <button
+          type="button"
+          onclick={onEmptyAction}
+          class="font-mono-dk mt-4 cursor-pointer rounded-[2px] border border-[var(--dk-amber)]/60 px-3.5 py-2 text-[11px] tracking-[0.14em] text-[var(--dk-amber)] uppercase hover:bg-[var(--dk-amber)]/10"
+        >
+          {emptyActionLabel}
+        </button>
+      {/if}
     </div>
   {:else}
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">

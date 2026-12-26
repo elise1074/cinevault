@@ -15,6 +15,7 @@ for /L %%i in (1,1,60) do (
 :done
 if not "!READY!"=="1" (
   echo ERROR: CineVault scaled stack did not become ready within 120s.
+  docker compose -f infra\docker\docker-compose.yml -f infra\docker\docker-compose.scale.yml ps
   popd
   exit /b 1
 )

@@ -15,7 +15,7 @@ flowchart TB
         Web["SvelteKit 2 SSR<br/>• Renders initial HTML"]
     end
 
-    subgraph BFF["API Edge (Docker-internal)"]
+    subgraph BFF["API Edge"]
         GW["graphql-gateway<br/>• Stateless GraphQL BFF<br/>• JWT Auth + RBAC + Batching"]
     end
 
@@ -62,7 +62,7 @@ flowchart TB
 | **3 Kotlin services + single `catalog_db` (Postgres 17)** | Splits API edge, relational catalog, and CPU-heavy image work while keeping foreign keys and atomic archival in one DB. |
 | **GraphQL BFF + internal gRPC (`round_robin`)** | Browser gets one typed GraphQL API (`graphql-gateway`); services talk via binary HTTP/2 gRPC load-balanced across replicas. |
 | **Direct S3 upload + Valkey worker + Nginx CDN** | Browser uploads (`PUT`) directly to S3 via presigned URL; `artwork-worker` validates, strips EXIF, and creates thumbnails asynchronously off the API servers, and Nginx caches artwork on disk. |
-| **Batched gRPC + keyset cursors + Postgres search** | `@BatchMapping` loads up to 20 movies with credits in **2 gRPC calls** (search in **1**), keyset cursors avoid slow `OFFSET` pagination, and Postgres handles typo/accent-safe search directly. |
+| **Batched gRPC + keyset cursors + Postgres search** | `@BatchMapping` loads up to 20 movies with credits in **2 gRPC calls**, keyset cursors avoid slow `OFFSET` pagination, and Postgres handles typo/accent-safe search directly. |
 | **Memory JWT + rotating `HttpOnly` refresh cookie** | Keeps the 15-min JWT out of `localStorage` (reduces XSS risk), rotates the 7-day Valkey-backed cookie atomically, and enforces RBAC (`VIEWER` / `CURATOR` / `ADMIN`) at the gateway. |
 
 ---

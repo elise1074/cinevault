@@ -77,10 +77,10 @@ docs/ARCHITECTURE_AND_ADRS.md # System diagram, architecture decisions & scaling
 
 ## Verify, E2E & Benchmarks
 
-Requires **JDK 17 LTS**, **Node 22 LTS**, **pnpm 10+**, and **Python 3** *(Gradle & `protoc` auto-download)*:
+Requires **JDK 17 LTS**, **Node 22 LTS**, **pnpm 10**, and **Python 3** *(Gradle & `protoc` auto-download)*:
 
 ```bash
-# 1. Full quality gate: ktlint, 57 backend tests (incl. 4 ArchUnit & 5 Postgres Testcontainers), pnpm audit, codegen, svelte-check, ESLint, Prettier, 24 Vitest tests, SSR build
+# 1. Full quality gate: ktlint, 58 backend tests (incl. 4 ArchUnit & 5 Postgres Testcontainers), pnpm audit, codegen, svelte-check, ESLint, Prettier, 24 Vitest tests, SSR build
 ./verify.sh                                        # Windows: verify.bat
 
 # 2. Browser E2E (against live Docker stack on :3000)
@@ -92,11 +92,11 @@ Requires **JDK 17 LTS**, **Node 22 LTS**, **pnpm 10+**, and **Python 3** *(Gradl
 ```
 
 <details>
-<summary>First-time local JDK 17 / Node 22+ / pnpm 10 installation (macOS, Windows, Linux)</summary>
+<summary>First-time local JDK 17 / Node 22 / pnpm 10 installation (macOS, Windows, Linux)</summary>
 
-- **macOS:** `brew install --cask temurin@17 && brew install node@22 && brew link --overwrite node@22 && corepack enable && corepack prepare pnpm@10 --activate`
-- **Windows (PowerShell):** `winget install EclipseAdoptium.Temurin.17.JDK && winget install OpenJS.NodeJS.LTS && corepack enable && corepack prepare pnpm@10 --activate`
-- **Linux (Debian/Ubuntu):** `sudo apt-get update && sudo apt-get install -y openjdk-17-jdk python3 curl` then install Node 22+ and run `corepack enable && corepack prepare pnpm@10 --activate`.
+- **macOS:** `brew install --cask temurin@17 && brew install node@22 && brew link --overwrite node@22 && corepack enable`
+- **Windows (PowerShell):** `winget install EclipseAdoptium.Temurin.17.JDK && winget install OpenJS.NodeJS.22 && corepack enable`
+- **Linux (Debian/Ubuntu):** `sudo apt-get update && sudo apt-get install -y openjdk-17-jdk python3 curl` then install Node 22 and run `corepack enable`.
 
 </details>
 

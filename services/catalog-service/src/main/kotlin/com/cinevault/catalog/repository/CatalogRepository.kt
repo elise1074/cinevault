@@ -617,6 +617,10 @@ class JdbcCatalogRepository(
                    OR m.title_normalized LIKE lower(immutable_unaccent(:containsPattern)) ESCAPE '\'
                    OR (length(q.norm) >= 3 AND similarity(m.title_normalized, q.norm) >= 0.35)
                    OR to_tsvector('simple', immutable_unaccent(m.synopsis)) @@ websearch_to_tsquery('simple', immutable_unaccent(:rawQuery))
+                   OR EXISTS (
+                       SELECT 1 FROM unnest(m.genres) AS g
+                       WHERE lower(immutable_unaccent(g)) LIKE lower(immutable_unaccent(:containsPattern)) ESCAPE '\'
+                   )
                 ORDER BY
                     CASE
                         WHEN m.title_normalized = q.norm THEN 0
